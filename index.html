@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>子どもの5つのタイプ別対応ヒント診断</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts & Font Awesome Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@400;500&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Zen Maru Gothic', sans-serif;
+    }
+    .font-kiwi {
+      font-family: 'Kiwi Maru', serif;
+    }
+    /* カスタムラジオボタンのアニメーション */
+    .option-card {
+      transition: all 0.2s ease-in-out;
+    }
+    .option-card:hover {
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="bg-amber-50/40 text-slate-700 min-h-screen flex flex-col">
+
+  <!-- ヘッダー -->
+  <header class="bg-white border-b border-amber-100 py-4 px-6 sticky top-0 z-50 shadow-sm">
+    <div class="max-w-4xl mx-auto flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <span class="text-3xl">✏️</span>
+        <div>
+          <h1 class="text-lg md:text-xl font-bold text-amber-800 font-kiwi">子どもの5つのタイプ別</h1>
+          <p class="text-xs text-amber-600/90 font-medium">レッスン対応ヒント・簡易チェッカー</p>
+        </div>
+      </div>
+      <span class="hidden md:inline-block text-xs bg-amber-100 text-amber-800 font-semibold px-2.5 py-1 rounded-full">教室の先生向け</span>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-grow max-w-4xl w-full mx-auto p-4 md:p-6">
+    
+    <!-- 注意書き（上部バナー） -->
+    <div class="bg-amber-100/70 border border-amber-200/80 rounded-2xl p-4 mb-6 flex gap-3 text-sm text-amber-900 leading-relaxed shadow-sm">
+      <span class="text-lg">💡</span>
+      <p class="font-medium">
+        <strong>先生方へ：</strong> このチェックは医療的な判定や発達障害の診断を行うものではありません。
+        レッスン中の行動から子どもの状態を理解し、今日からできる関わり方のヒントを得るための簡易チェックです。
+      </p>
+    </div>
+
+    <!-- 診断アプリコンテナ -->
+    <div class="bg-white rounded-3xl shadow-md border border-amber-100/80 overflow-hidden">
+      
+      <!-- 1. トップ画面 -->
+      <div id="screen-start" class="p-6 md:p-10 text-center">
+        <!-- アップロードされたイラストを中央に配置 -->
+        <div class="max-w-md mx-auto mb-6 rounded-2xl overflow-hidden shadow-md border border-amber-100 bg-white p-2">
+          <img src="f8d0d471-4ba8-45a2-b793-518239ffe811.png" alt="先生と子どものレッスン風景" class="w-full h-auto rounded-xl object-cover" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=600&auto=format&fit=crop&q=60';">
+        </div>
+
+        <h2 class="text-2xl md:text-3xl font-bold text-amber-900 mb-4 font-kiwi leading-snug">
+          生徒の「困った行動」に悩んでいませんか？
+        </h2>
+        <p class="text-slate-600 max-w-xl mx-auto mb-8 leading-relaxed text-sm md:text-base">
+          レッスンの様子に合わせた15の質問に答えるだけで、お子さんの「今いちばんヒントになりそうなタイプ」と、すぐに使えるOK/NG声かけ例を提案します。
+        </p>
+
+        <!-- スタートボタン -->
+        <button onclick="startDiagnostic()" class="inline-flex items-center gap-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold text-lg px-8 py-4 rounded-2xl shadow-lg shadow-orange-500/20 hover:from-amber-600 hover:to-orange-600 transition-all duration-300 transform hover:-translate-y-0.5">
+          <span>診断をスタートする</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+        
+        <p class="text-xs text-slate-400 mt-4">所要時間：約2分（全15問）</p>
+      </div>
+
+      <!-- 2. 質問画面 -->
+      <div id="screen-questions" class="hidden p-6 md:p-10">
+        <!-- 進捗インジケーター -->
+        <div class="mb-6">
+          <div class="flex justify-between items-center mb-2 text-xs md:text-sm font-semibold text-amber-800">
+            <span id="progress-text">質問 1 / 15</span>
+            <span id="progress-percent">0%</span>
+          </div>
+          <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+            <div id="progress-bar" class="bg-gradient-to-r from-amber-400 to-orange-500 h-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 質問文 -->
+        <div class="mb-8 min-h-[90px] flex items-center bg-amber-50/50 p-4 md:p-6 rounded-2xl border border-amber-100/60">
+          <span id="question-icon" class="text-3xl mr-4">📝</span>
+          <h3 id="question-text" class="text-lg md:text-xl font-bold text-slate-800 leading-normal">
+            質問がここに表示されます。
+          </h3>
+        </div>
+
+        <!-- 回答肢 -->
+        <div class="grid grid-cols-1 gap-3.5 mb-8">
+          <!-- よくある -->
+          <button onclick="selectOption(2)" class="option-card w-full text-left bg-white hover:bg-orange-50/40 border-2 border-slate-200 hover:border-orange-300 rounded-2xl p-4 md:p-5 flex items-center justify-between group transition-all duration-200">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center font-bold text-sm">A</span>
+              <span class="font-bold text-slate-700 md:text-lg">よくある・よくあてはまる</span>
+            </div>
+            <i class="fa-regular fa-circle-check text-slate-300 group-hover:text-orange-500 text-xl transition-colors"></i>
+          </button>
+
+          <!-- 時々 -->
+          <button onclick="selectOption(1)" class="option-card w-full text-left bg-white hover:bg-amber-50/40 border-2 border-slate-200 hover:border-amber-300 rounded-2xl p-4 md:p-5 flex items-center justify-between group transition-all duration-200">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center font-bold text-sm">B</span>
+              <span class="font-bold text-slate-700 md:text-lg">時々ある・少しあてはまる</span>
+            </div>
+            <i class="fa-regular fa-circle-check text-slate-300 group-hover:text-amber-500 text-xl transition-colors"></i>
+          </button>
+
+          <!-- ほとんどない -->
+          <button onclick="selectOption(0)" class="option-card w-full text-left bg-white hover:bg-slate-50 border-2 border-slate-200 hover:border-slate-300 rounded-2xl p-4 md:p-5 flex items-center justify-between group transition-all duration-200">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 bg-slate-100 text-slate-500 rounded-full flex items-center justify-center font-bold text-sm">C</span>
+              <span class="font-bold text-slate-600 md:text-lg">ほとんどない・あてはまらない</span>
+            </div>
+            <i class="fa-regular fa-circle-check text-slate-300 group-hover:text-slate-400 text-xl transition-colors"></i>
+          </button>
+        </div>
+
+        <!-- 戻るボタン -->
+        <div class="flex justify-between items-center border-t border-slate-100 pt-6">
+          <button id="btn-back" onclick="prevQuestion()" class="text-sm font-semibold text-slate-400 hover:text-slate-600 flex items-center gap-1 py-2 px-4 rounded-xl hover:bg-slate-50 transition-colors">
+            <i class="fa-solid fa-chevron-left"></i>
+            <span>前の質問に戻る</span>
+          </button>
+          <span class="text-xs text-slate-400">※クリックすると自動的に次の質問へ進みます</span>
+        </div>
+      </div>
+
+      <!-- 3. 結果画面 -->
+      <div id="screen-result" class="hidden p-6 md:p-10">
+        
+        <!-- ヘッダーデザイン -->
+        <div class="text-center mb-8 border-b border-slate-100 pb-8">
+          <span class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1.5 rounded-full inline-block mb-3">診断結果発表</span>
+          <h2 class="text-xl md:text-2xl font-bold text-slate-800 mb-2">今いちばんヒントになりそうなのは…</h2>
+          
+          <!-- メインタイプ表示エリア -->
+          <div id="result-type-box" class="my-6">
+            <!-- JavaScriptで動的生成 -->
+          </div>
+
+          <!-- 同点などで複数ある場合の注記 -->
+          <p id="co-factors-notice" class="hidden text-sm text-slate-500 bg-slate-50 p-3 rounded-xl inline-block max-w-lg mx-auto">
+            💡 複数の要素（タイプ）が重なっている可能性があります。それぞれの特徴を確認し、レッスンの中で思い当たる部分から関わり方のヒントにしてみてください。
+          </p>
+        </div>
+
+        <!-- 診断結果詳細（タイプ別表示を1〜2つループ展開） -->
+        <div id="result-details-container" class="space-y-10">
+          <!-- JavaScriptで動的生成 -->
+        </div>
+
+        <!-- 診断結果ページ案内＆無料セミナーへの導線（最重要パーツ） -->
+        <div class="mt-12 bg-gradient-to-br from-amber-500 to-orange-600 rounded-3xl text-white p-6 md:p-8 shadow-xl shadow-orange-500/15 relative overflow-hidden">
+          <!-- 背景パターン（装飾用） -->
+          <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-white/5 rounded-full blur-2xl"></div>
+          
+          <div class="relative z-10 text-center md:text-left md:flex justify-between items-center gap-6">
+            <div class="mb-6 md:mb-0 max-w-xl">
+              <span class="bg-white/20 text-white text-xs font-bold px-3 py-1 rounded-full mb-3 inline-block">お教室の先生向け無料セミナー</span>
+              <h3 class="text-xl md:text-2xl font-extrabold mb-3 leading-snug">
+                先生のための【子どもの5つのタイプ別】セミナー
+              </h3>
+              <p class="text-amber-50/90 text-sm leading-relaxed">
+                診断結果で終わらせず、実際のレッスンでどのように一人ひとりのお子さんと関わり、能力を引き出すかを具体的に学べる特別Webセミナーをご案内します！
+              </p>
+            </div>
+            <div class="flex-shrink-0 text-center">
+              <a href="https://utage-system.com/page/jyK7jZPgbv8R?ftid=JPmr5JfvEea4" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-white text-orange-600 hover:bg-orange-50 font-extrabold text-base md:text-lg px-6 py-4 rounded-2xl shadow-md transition-all duration-300 transform hover:-translate-y-0.5">
+                <span>無料セミナーで詳しく学ぶ</span>
+                <i class="fa-solid fa-chevron-right"></i>
+              </a>
+              <p class="text-[10px] text-amber-100/80 mt-2">※外部の専用ページ（UTAGEシステム）へ移動します</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- もう一度診断する -->
+        <div class="text-center mt-8 border-t border-slate-100 pt-8">
+          <button onclick="resetDiagnostic()" class="inline-flex items-center gap-2 border border-slate-200 hover:bg-slate-50 text-slate-500 hover:text-slate-700 font-bold px-5 py-3 rounded-xl transition-all">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span>別のお子さんを診断する（最初から）</span>
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- 下部：免責事項と注意書き -->
+    <div class="mt-8 bg-slate-100 rounded-2xl p-5 border border-slate-200 text-xs text-slate-500 leading-relaxed shadow-sm">
+      <h4 class="font-bold text-slate-700 mb-1.5"><i class="fa-solid fa-triangle-exclamation text-amber-500 mr-1"></i> 免責事項・ご相談案内</h4>
+      <p class="mb-2">
+        本アプリで提供する情報は、お子さんへの接し方の初歩的な参考ヒントです。医療的な診断、発達障害の判定、および専門的な治療アドバイスを行うものではありません。
+      </p>
+      <p>
+        もし教室での強い困りごとが長く続く場合や、お困りの際は、独りで抱え込まずに保護者の方と丁寧に情報を共有し、必要に応じて専門の相談機関、自治体のサポート窓口、専門医等の支援機関と連携することをご検討ください。
+      </p>
+    </div>
+
+  </main>
+
+  <!-- フッター -->
+  <footer class="bg-white border-t border-slate-100 py-6 text-center text-xs text-slate-400 mt-auto">
+    <div class="max-w-4xl mx-auto px-4">
+      <p class="mb-1">&copy; 子どもの5つのタイプ別対応ヒントアプリ設計資料</p>
+    </div>
+  </footer>
+
+  <!-- JavaScriptロジック -->
+  <script>
+    // 5つのタイプデータ定義
+    const typesData = {
+      active: {
+        id: 'active',
+        name: '① 動きが多いタイプ',
+        emoji: '🏃‍♂️',
+        themeColor: 'emerald',
+        textColor: 'text-emerald-700',
+        borderColor: 'border-emerald-200',
+        bgColor: 'bg-emerald-50',
+        badgeColor: 'bg-emerald-100 text-emerald-800',
+        features: 'じっとできない / 落ち着かない / 話の途中で動く',
+        behaviors: [
+          '座って課題をする・演奏する時間に席を立って動き出す。',
+          '先生が次の教材を準備している時間に別のことをし始める。',
+          '教室の備品を勝手に触り始める。',
+          '説明を聞いているときに席を立つ。'
+        ],
+        basicResponse: '次に何をするのか知らせる。見通しを持てる声かけをする。',
+        speechNg: '「ちゃんとして！」「座って！」',
+        speechOk: '「あと3分でおわりね」「次は○○するよ」'
+      },
+      frozen: {
+        id: 'frozen',
+        name: '② 固まるタイプ',
+        emoji: '💡',
+        themeColor: 'blue',
+        textColor: 'text-blue-700',
+        borderColor: 'border-blue-200',
+        bgColor: 'bg-blue-50',
+        badgeColor: 'bg-blue-100 text-blue-800',
+        features: '黙る / 急に動けなくなる / 泣き出す',
+        behaviors: [
+          '先生が行動を促すと動けなくなる。',
+          '質問されると答えられなくなる。',
+          '質問や「○○をしましょう」の声かけでしばらく固まり、泣き出す。'
+        ],
+        basicResponse: '安心できる課題から開始する。始め方を一緒に探す。',
+        speechNg: '「早く！」「弾いてくれるかな！」',
+        speechOk: '「どうしたら始められそう？」「一緒にやってみようか」'
+      },
+      slow: {
+        id: 'slow',
+        name: '③ 反応がゆっくりタイプ',
+        emoji: '🐢',
+        themeColor: 'indigo',
+        textColor: 'text-indigo-700',
+        borderColor: 'border-indigo-200',
+        bgColor: 'bg-indigo-50',
+        badgeColor: 'bg-indigo-100 text-indigo-800',
+        features: '返気が遅い / 動き出しに時間がかかる / わかっているのかわからない',
+        behaviors: [
+          '質問すると返事に時間がかかる。',
+          '次にすることの準備や行動が遅い。',
+          '質問しても返事がないことがあり、意味がわかっているのか判断しにくい。'
+        ],
+        basicResponse: '焦らさない。たくさん質問や指示を重ねない。',
+        speechNg: '「聞いてる？」',
+        speechOk: '「○○くん、これ見てね」「準備できたら教えてね」'
+      },
+      persistent: {
+        id: 'persistent',
+        name: '④ こだわりタイプ',
+        emoji: '🧩',
+        themeColor: 'purple',
+        textColor: 'text-purple-700',
+        borderColor: 'border-purple-200',
+        bgColor: 'bg-purple-50',
+        badgeColor: 'bg-purple-100 text-purple-800',
+        features: '同じ単元ばかりやりたがる / 同じ曲ばかり弾きたがる / 1回やったら終わる / 自分の決めたことだけしたい',
+        behaviors: [
+          '同じ単元・同じ曲ばかりやりたがる。',
+          '1回弾いたら終わり、それ以上はやらない。',
+          '自分の好きなことだけする。自分の決めた順で進めたい。'
+        ],
+        basicResponse: '先に約束しておく。回数や順番を見える形で決める。',
+        speechNg: '「もう違う曲にして」「もう1回弾いて」',
+        speechOk: '「今日は○回弾いてから、次を選ぼうか」「（弾く前に）今日は○回弾くよ！」'
+      },
+      clumsy: {
+        id: 'clumsy',
+        name: '⑤ 不器用タイプ',
+        emoji: '🙌',
+        themeColor: 'rose',
+        textColor: 'text-rose-700',
+        borderColor: 'border-rose-200',
+        bgColor: 'bg-rose-50',
+        badgeColor: 'bg-rose-100 text-rose-800',
+        features: '両手が合わない / 手先の動作がぎこちない / 手と体・足と手の動きがバラバラになる',
+        behaviors: [
+          '走り方、ボール競技、ダンスなどで手足の動きがバラバラになる。',
+          '右手と左手が違う動きをするときに一緒に動いてしまう。',
+          'ピアノで片手は弾けるのに、両手になると合わなくなる。',
+          'ペダルが適切なタイミングで踏めない。'
+        ],
+        basicResponse: '大きな動きを試してから、手先・細かな動きに入る。分解して練習する。',
+        speechNg: '「もう一回ちゃんと弾いて」',
+        speechOk: '「右手だけやろう」「リズムだけ先に練習しよう」'
+      }
+    };
+
+    // 質問データ (15問) と対応するタイプスコア割り当て
+    const questions = [
+      // 動きが多いタイプ (active)
+      {
+        id: 1,
+        text: '座って課題をする・演奏する時間に、席を立って動き出してしまう。',
+        icon: '🏃‍♂️',
+        typeScores: { active: 1 }
+      },
+      {
+        id: 2,
+        text: '先生が次の教材を準備しているわずかな隙に、別のことをし始めてしまう。',
+        icon: '🎒',
+        typeScores: { active: 1 }
+      },
+      {
+        id: 3,
+        text: 'レッスン室の備品や機材、おもちゃなどを、許可なく勝手に触り始める。',
+        icon: '🎹',
+        typeScores: { active: 1 }
+      },
+      
+      // 固まるタイプ (frozen)
+      {
+        id: 4,
+        text: '次にすることを促したり課題を勧めたりすると、急に体が固まって動けなくなる。',
+        icon: '🤫',
+        typeScores: { frozen: 1 }
+      },
+      {
+        id: 5,
+        text: '質問を投げかけたとき、答えが分かっていても分からなくても、全く答えられなくなる。',
+        icon: '💬',
+        typeScores: { frozen: 1 }
+      },
+      {
+        id: 6,
+        text: '「○○をしましょう」などの指示に対して、しばらくフリーズした後に泣き出してしまう。',
+        icon: '🥺',
+        typeScores: { frozen: 1 }
+      },
+
+      // 反応がゆっくりタイプ (slow)
+      {
+        id: 7,
+        text: '質問を投げかけてから、返事が返ってくるまでにずいぶん時間がかかる。',
+        icon: '🐢',
+        typeScores: { slow: 1 }
+      },
+      {
+        id: 8,
+        text: '次の課題や曲の準備、行動を始めるスピードが全体的にゆっくりである。',
+        icon: '⏱️',
+        typeScores: { slow: 1 }
+      },
+      {
+        id: 9,
+        text: '質問しても返事がないため、本当に意味が伝わっているのか判断に迷うことがある。',
+        icon: '❓',
+        typeScores: { slow: 1 }
+      },
+
+      // こだわりタイプ (persistent)
+      {
+        id: 10,
+        text: '同じ単元、同じ曲、同じ遊びばかりを何度も熱心にやりたがる。',
+        icon: '🧩',
+        typeScores: { persistent: 1 }
+      },
+      {
+        id: 11,
+        text: '一回きれいに出来上がったり弾けたりすると、「終わり！」としてそれ以上やろうとしない。',
+        icon: '🙅',
+        typeScores: { persistent: 1 }
+      },
+      {
+        id: 12,
+        text: '自分のやりたい順序や進め方が決まっており、それ以外の方法だと嫌がる。',
+        icon: '🧭',
+        typeScores: { persistent: 1 }
+      },
+
+      // 不器用タイプ (clumsy)
+      {
+        id: 13,
+        text: '両手の動きが連動してしまったり、右手と左手でバラバラの動きをすることが難しい。',
+        icon: '👐',
+        typeScores: { clumsy: 1 }
+      },
+      {
+        id: 14,
+        text: 'ピアノ等で片手ならすらすら弾けるのに、両手になると急に合わなくなる。',
+        icon: '🎼',
+        typeScores: { clumsy: 1 }
+      },
+      {
+        id: 15,
+        text: 'ペダルのタイミング、または体操・ダンスなどで手足の動きが不自然にバラバラになる。',
+        icon: '🤸',
+        typeScores: { clumsy: 1 }
+      }
+    ];
+
+    // アプリ状態管理
+    let currentQuestionIndex = 0;
+    let scores = {
+      active: 0,
+      frozen: 0,
+      slow: 0,
+      persistent: 0,
+      clumsy: 0
+    };
+    // 回答履歴（「戻る」ボタン実装用）
+    let answerHistory = [];
+
+    // 診断スタート
+    function startDiagnostic() {
+      document.getElementById('screen-start').classList.add('hidden');
+      document.getElementById('screen-questions').classList.remove('hidden');
+      currentQuestionIndex = 0;
+      scores = { active: 0, frozen: 0, slow: 0, persistent: 0, clumsy: 0 };
+      answerHistory = [];
+      showQuestion();
+    }
+
+    // 質問表示
+    function showQuestion() {
+      const q = questions[currentQuestionIndex];
+      
+      // 進捗表示更新
+      document.getElementById('progress-text').innerText = `質問 ${currentQuestionIndex + 1} / ${questions.length}`;
+      const percent = Math.round((currentQuestionIndex / questions.length) * 100);
+      document.getElementById('progress-percent').innerText = `${percent}%`;
+      document.getElementById('progress-bar').style.width = `${percent}%`;
+
+      // 質問文・アイコン更新
+      document.getElementById('question-icon').innerText = q.icon;
+      document.getElementById('question-text').innerText = q.text;
+
+      // 「戻る」ボタンの表示制御
+      const btnBack = document.getElementById('btn-back');
+      if (currentQuestionIndex === 0) {
+        btnBack.style.visibility = 'hidden';
+      } else {
+        btnBack.style.visibility = 'visible';
+      }
+    }
+
+    // 選択肢クリック時の処理
+    function selectOption(weight) {
+      const q = questions[currentQuestionIndex];
+      
+      // スコアの記録（履歴保存用）
+      const addedScores = {};
+      for (const type in q.typeScores) {
+        const added = q.typeScores[type] * weight;
+        scores[type] += added;
+        addedScores[type] = added;
+      }
+      
+      // 履歴にプッシュ
+      answerHistory.push({
+        questionIndex: currentQuestionIndex,
+        addedScores: addedScores
+      });
+
+      // 次の質問、または結果画面へ
+      currentQuestionIndex++;
+      if (currentQuestionIndex < questions.length) {
+        showQuestion();
+      } else {
+        // 進捗バーを100%にしてから結果発表へ
+        document.getElementById('progress-percent').innerText = `100%`;
+        document.getElementById('progress-bar').style.width = `100%`;
+        setTimeout(showResults, 300);
+      }
+    }
+
+    // 前の質問に戻る
+    function prevQuestion() {
+      if (currentQuestionIndex > 0) {
+        currentQuestionIndex--;
+        // 最後に記録したスコアを差し引く
+        const lastAnswer = answerHistory.pop();
+        if (lastAnswer) {
+          for (const type in lastAnswer.addedScores) {
+            scores[type] -= lastAnswer.addedScores[type];
+          }
+        }
+        showQuestion();
+      }
+    }
+
+    // 結果表示
+    function showResults() {
+      document.getElementById('screen-questions').classList.add('hidden');
+      document.getElementById('screen-result').classList.remove('hidden');
+
+      // スコアを降順でソート
+      const sortedTypes = Object.keys(scores).map(key => {
+        return { id: key, score: scores[key], ...typesData[key] };
+      }).sort((a, b) => b.score - a.score);
+
+      const maxScore = sortedTypes[0].score;
+      
+      // 最高得点を持つタイプを抽出（同点対策）
+      const topTypes = sortedTypes.filter(t => t.score === maxScore && t.score > 0);
+      
+      // 同点の場合のフラグ制御
+      const coNotice = document.getElementById('co-factors-notice');
+      if (topTypes.length > 1) {
+        coNotice.classList.remove('hidden');
+      } else {
+        coNotice.classList.add('hidden');
+      }
+
+      // 結果ボックスのレンダリング
+      const resultTypeBox = document.getElementById('result-type-box');
+      resultTypeBox.innerHTML = '';
+      
+      topTypes.forEach(t => {
+        const borderCls = `border-${t.themeColor}-200`;
+        const bgCls = `bg-${t.themeColor}-50`;
+        const textCls = `text-${t.themeColor}-700`;
+        
+        const typeBadge = document.createElement('div');
+        typeBadge.className = `inline-flex flex-col items-center justify-center p-6 rounded-3xl border-2 ${borderCls} ${bgCls} m-2 w-full max-w-sm transition-all shadow-sm`;
+        typeBadge.innerHTML = `
+          <span class="text-5xl mb-3">${t.emoji}</span>
+          <span class="text-xl md:text-2xl font-black ${textCls} tracking-wide">${t.name}</span>
+          <span class="text-xs font-semibold bg-white px-2.5 py-1 rounded-full border border-slate-100 mt-2 text-slate-500">適合スコア: ${t.score} 点</span>
+        `;
+        resultTypeBox.appendChild(typeBadge);
+      });
+
+      // タイプ詳細表示の作成
+      const detailsContainer = document.getElementById('result-details-container');
+      detailsContainer.innerHTML = '';
+
+      // 得点上位のタイプ（最大2つまで）を詳しく説明
+      const displayTypes = topTypes.length > 0 ? topTypes : [sortedTypes[0]];
+      
+      displayTypes.forEach((t, index) => {
+        const sectionId = `detail-type-${t.id}`;
+        
+        let behaviorsListHtml = '';
+        t.behaviors.forEach(b => {
+          behaviorsListHtml += `
+            <li class="flex items-start gap-2.5 text-slate-600 text-sm md:text-base">
+              <span class="text-amber-500 mt-1">✓</span>
+              <span>${b}</span>
+            </li>
+          `;
+        });
+
+        const detailBlock = `
+          <div class="border border-slate-100 rounded-3xl bg-slate-50/50 p-6 md:p-8" id="${sectionId}">
+            <div class="flex items-center gap-3 mb-4">
+              <span class="text-3xl">${t.emoji}</span>
+              <h3 class="text-lg md:text-xl font-bold text-slate-800">${t.name}の解説</h3>
+            </div>
+            
+            <p class="text-sm md:text-base text-slate-600 mb-6 bg-white p-4 rounded-2xl border border-slate-100 leading-relaxed">
+              <strong>特徴：</strong> ${t.features}<br><br>
+              このタイプの子どもたちは、先生を困らせようとしているのではなく、次に起こる出来事の見通し、レッスンへの安心感、または手足や体への使い方のサポートなどを必要としている場合があります。
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <!-- 行動例 -->
+              <div class="bg-white p-5 rounded-2xl border border-slate-100">
+                <h4 class="font-bold text-slate-800 mb-3 text-sm md:text-base flex items-center gap-1.5">
+                  <span class="text-amber-500">❓</span> よくあるレッスンでの行動例
+                </h4>
+                <ul class="space-y-2.5">
+                  ${behaviorsListHtml}
+                </ul>
+              </div>
+
+              <!-- 対応のコツ -->
+              <div class="bg-white p-5 rounded-2xl border border-slate-100">
+                <h4 class="font-bold text-slate-800 mb-3 text-sm md:text-base flex items-center gap-1.5">
+                  <span class="text-emerald-500">✨</span> 今日からできる初歩対応
+                </h4>
+                <p class="text-slate-600 text-sm md:text-base leading-relaxed bg-emerald-50/40 p-3.5 rounded-xl border border-emerald-100/60 font-semibold text-emerald-800 mb-4">
+                  ${t.basicResponse}
+                </p>
+
+                <!-- OK/NG 声かけ -->
+                <div class="space-y-3">
+                  <div class="bg-red-50 border border-red-100 p-3.5 rounded-xl">
+                    <div class="text-xs font-bold text-red-600 mb-1">
+                      <i class="fa-solid fa-circle-xmark mr-1"></i> もしかしたら逆効果？なNG声かけ
+                    </div>
+                    <p class="text-slate-700 font-bold text-sm md:text-base">${t.speechNg}</p>
+                  </div>
+                  <div class="bg-emerald-50 border border-emerald-100 p-3.5 rounded-xl">
+                    <div class="text-xs font-bold text-emerald-600 mb-1">
+                      <i class="fa-solid fa-circle-check mr-1"></i> すぐに使える！OK声かけ
+                    </div>
+                    <p class="text-slate-800 font-bold text-sm md:text-base">${t.speechOk}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        
+        detailsContainer.innerHTML += detailBlock;
+      });
+    }
+
+    // 最初からやり直す
+    function resetDiagnostic() {
+      document.getElementById('screen-result').classList.add('hidden');
+      document.getElementById('screen-start').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
